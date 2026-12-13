@@ -37,3 +37,15 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Craft Anything (Arbeitsdateien, nicht committen) ###
+craft.json
+feed.json
+usage.json
+agent-session.jsonl
+build-activity.log
+capture/
+checks/
+inbox/
+investigation.cany/
+reference/
+web/stundenplan.json
