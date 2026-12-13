@@ -9,7 +9,6 @@ import java.util.*;
 import java.util.regex.*;
 
 public class ScheduleParser {
-    static final String URL = "https://fiw.thws.de/fileadmin/share/vlplan/BaWinf1_2026ws.html";
     static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm");
     static final Pattern DATE_P  = Pattern.compile("\\d{2}\\.\\d{2}\\.\\d{4}");
@@ -21,9 +20,12 @@ public class ScheduleParser {
 
     public static List<Event> load() throws Exception {
         HttpResponse<byte[]> res = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create(URL)).build(),
+                HttpRequest.newBuilder(URI.create(Config.SOURCE_URL)).timeout(Duration.ofSeconds(30)).build(),
                 HttpResponse.BodyHandlers.ofByteArray());
-        Document doc = Jsoup.parse(new ByteArrayInputStream(res.body()), null, URL);
+        if (res.statusCode() != 200) {
+            throw new IllegalStateException("Stundenplan nicht erreichbar: HTTP " + res.statusCode());
+        }
+        Document doc = Jsoup.parse(new ByteArrayInputStream(res.body()), null, Config.SOURCE_URL);
         List<Event> events = new ArrayList<>();
         for (Element table : doc.select("table:has(td.t)")) {
             events.addAll(parseWeek(table));
@@ -31,8 +33,9 @@ public class ScheduleParser {
         return events;
     }
     static String rename(String title) {
-        return title.equals("Reserviert") ? "Code, KI & Karriere" : title;
+        return Config.RENAME.getOrDefault(title, title);
     }
+
     static List<Event> parseWeek(Element table) {
         List<DayRange> days = new ArrayList<>();
         List<Event> result = new ArrayList<>();

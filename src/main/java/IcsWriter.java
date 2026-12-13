@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class IcsWriter {
-    static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
+    static final ZoneId ZONE = Config.ZONE;
     static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
 
     public static void write(List<Event> events, Path file) throws IOException {
@@ -15,7 +15,7 @@ public class IcsWriter {
         line(sb, "VERSION:2.0");
         line(sb, "PRODID:-//Stundenplan BWI1//DE");
         line(sb, "CALSCALE:GREGORIAN");
-        line(sb, "X-WR-CALNAME:Stundenplan BWI1");
+        line(sb, "X-WR-CALNAME:" + Config.CALENDAR_NAME);
         line(sb, "REFRESH-INTERVAL;VALUE=DURATION:PT1H");
         line(sb, "X-PUBLISHED-TTL:PT1H");
         String stamp = ZonedDateTime.now(ZoneOffset.UTC).format(UTC);

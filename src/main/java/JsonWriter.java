@@ -8,7 +8,7 @@ public class JsonWriter {
     public static void write(List<Event> events, Path file) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"generated\":")
-                .append(q(OffsetDateTime.now(ZoneId.of("Europe/Berlin")).toString()))
+                .append(q(OffsetDateTime.now(Config.ZONE).toString()))
                 .append(",\"events\":[");
         for (int i = 0; i < events.size(); i++) {
             Event e = events.get(i);

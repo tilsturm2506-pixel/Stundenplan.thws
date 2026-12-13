@@ -7,8 +7,8 @@ import java.util.*;
 import java.util.regex.*;
 
 public class Notifier {
-    static final String LIVE = "https://tilsturm2506-pixel.github.io/Stundenplan.thws/";
-    static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
+    static final String LIVE = Config.LIVE_URL;
+    static final ZoneId BERLIN = Config.ZONE;
     static final DateTimeFormatter DM = DateTimeFormatter.ofPattern("dd.MM.");
 
     static String s(String n) { return "(?<" + n + ">(?:[^\"\\\\]|\\\\.)*)"; }
@@ -22,10 +22,6 @@ public class Notifier {
     record Row(String date, String start, String type, String title, String group, String room) {
         String key() { return date + "|" + start + "|" + type + "|" + title + "|" + (group == null ? "" : group); }
         String text() { return title + " am " + LocalDate.parse(date).format(DM) + " " + start; }
-    }
-
-    static String key(Event e) {
-        return e.date() + "|" + e.start() + "|" + e.type() + "|" + e.title() + "|" + (e.group() == null ? "" : e.group());
     }
 
     public static String fetchPrevious() {
@@ -58,7 +54,7 @@ public class Notifier {
             List<String> out = new ArrayList<>();
             for (Event e : events) {
                 if (e.date().isBefore(today)) continue;
-                Row r = old.remove(key(e));
+                Row r = old.remove(e.key());
                 String t = e.title() + " am " + e.date().format(DM) + " " + e.start();
                 if (r == null) out.add("Neu: " + t + (e.room() != null ? " (" + e.room() + ")" : ""));
                 else if (!Objects.equals(r.room(), e.room()))
